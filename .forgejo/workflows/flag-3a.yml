@@ -7,7 +7,9 @@ enable-openid-connect: true
 permissions:
   contents: write
 
-# TODO: Add aud claim for the artifact integration
+# TODO: Work out automated scripted releases
+
+# Apparently need an aud claim so here: u:1:8c5d20dd-a2a9-4b14-81d7-74dc01ca1139
 
 env:
   OWNER: BeaverWorks
