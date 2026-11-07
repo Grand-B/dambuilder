@@ -25,8 +25,14 @@ jobs:
           runtime: node@24
           cache-primary-key: beaverops-pnpm-${{ hashFiles('pnpm-lock.yaml') }}
 
-      - run: |
+      - name: Install dependencies
+        run: |
           pnpm install
 
-      - run: |
+      - name: build
+        run: |
           pnpm build
+
+      - name: Run CLI as a sanity check
+        run: |
+          dam-builder plan --beavers 5
