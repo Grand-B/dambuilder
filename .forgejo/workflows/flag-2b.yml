@@ -35,4 +35,4 @@ jobs:
 
       - name: Run CLI as a sanity check
         run: |
-          dam-builder plan --beavers 5
+          node dist/cli.js plan --beavers 5
