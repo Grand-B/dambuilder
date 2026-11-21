@@ -1,5 +1,6 @@
 on:
   workflow_dispatch:
+    inputs:
 
 env:
   FLAG: ${{ secrets.FLAG_2 }}

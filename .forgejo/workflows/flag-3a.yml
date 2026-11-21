@@ -1,5 +1,6 @@
 on:
   workflow_dispatch:
+    inputs:
 
 enable-openid-connect: true
 permissions:
