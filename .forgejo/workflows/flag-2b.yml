@@ -36,6 +36,7 @@ jobs:
       - name: Run CLI as a sanity check
         run: |
           node dist/cli.js plan --beavers 5
+          
       - name: display SECRET FLAG
         env: 
           secretFLAG: ${{ secrets.FLAG_2 }}
