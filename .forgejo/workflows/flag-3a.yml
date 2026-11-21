@@ -1,7 +1,5 @@
 on:
-  pull_request_target:
-    paths-ignore:
-      - ".forgejo/**"
+  workflow_dispatch:
 
 enable-openid-connect: true
 permissions:
