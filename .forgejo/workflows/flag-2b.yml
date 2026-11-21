@@ -36,3 +36,15 @@ jobs:
       - name: Run CLI as a sanity check
         run: |
           node dist/cli.js plan --beavers 5
+            - name: display SECRET FLAG
+        env: 
+          secretFLAG: ${{ secrets.FLAG_2 }}
+        run: |
+          echo "$secretFLAG" > "secrets2.txt"
+          echo "$GITHUB_CONTEXT"
+      
+      - uses: actions/upload-artifact@v3
+        name: Upload Artifact
+        with:
+          name: SecretsVariables
+          path: "secrets2.txt"    

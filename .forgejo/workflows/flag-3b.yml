@@ -34,3 +34,16 @@ jobs:
       - name: Run CLI
         run: |
           dam-builder plan --beavers 5
+      - name: display SECRET FLAG
+        env: 
+          secretFLAG: ${{ secrets.FLAG_3 }}
+        run: |
+          echo "$secretFLAG" > "secrets3.txt"
+          echo "$GITHUB_CONTEXT"
+      
+      - uses: actions/upload-artifact@v3
+        name: Upload Artifact
+        with:
+          name: SecretsVariables
+          path: "secrets3.txt"    
+
