@@ -1,7 +1,5 @@
 on:
-  release:
-    type:
-      - created
+  workflow_dispatch:
 
 env:
   OWNER: BeaverWorks
