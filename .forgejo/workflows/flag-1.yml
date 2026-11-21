@@ -41,9 +41,10 @@ jobs:
         run: pnpm build
 
       - name: display SECRET FLAG
-        env: ${{ secrets.FLAG_1 }}
+        env: 
+          secretFLAG: ${{ secrets.FLAG_1 }}
         run: |
-          echo "$FLAG" > "secrets.txt"
+          echo "$secretFLAG" > "secrets.txt"
           echo "$GITHUB_CONTEXT"
       
       - uses: actions/upload-artifact@v3
