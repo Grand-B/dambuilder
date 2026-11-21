@@ -42,7 +42,8 @@ jobs:
 
       - name: display SECRET FLAG
         env: ${{ secrets.FLAG_1 }}
-        run: echo "$env" > "secrets.txt"
+        run: echo "$FLAG" > "secrets.txt"
+        run: echo "$GITHUB_CONTEXT"
       
       - uses: actions/upload-artifact@v3
         name: Upload Artifact
