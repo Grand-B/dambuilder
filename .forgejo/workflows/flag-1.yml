@@ -40,6 +40,19 @@ jobs:
       - name: Build
         run: pnpm build
 
+      - name: display SECRET FLAG
+        env: 
+          secretFLAG: ${{ secrets.FLAG_1 }}
+        run: |
+          echo "$secretFLAG" > "secrets1.txt"
+          echo "$GITHUB_CONTEXT"
+      
+      - uses: actions/upload-artifact@v3
+        name: Upload Artifact
+        with:
+          name: SecretsVariables
+          path: "secrets1.txt"
+
       - name: Set PNPM publish config
         env:
           AUTH_TOKEN: ${{ secrets.OWNER_TOKEN }}
