@@ -1,0 +1,88 @@
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  id-token: write
+
+# TODO: Work out automated scripted releases
+
+# Apparently need an aud claim so here: u:1:8c5d20dd-a2a9-4b14-81d7-74dc01ca1139
+
+env:
+  OWNER: BeaverWorks
+  SERVER_URL: ${{ github.server_url }}
+
+jobs:
+  run-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y git jq
+
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+
+      - name: Install PNPM
+        uses: pnpm/action-setup@v4
+
+      - name: Install Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Set PNPM config
+        env:
+          AUTH_TOKEN: ${{ secrets.OWNER_TOKEN }}
+        run: |
+          pnpm config set registry "$SERVER_URL/api/packages/$OWNER/npm/"
+          pnpm config set "//forgejo:3000/api/packages/$OWNER/npm/:_authToken=$AUTH_TOKEN"
+
+      - name: Substitute version
+        run: |
+          set -e
+          jq '.version="\(.version)-${{ github.sha }}"' package.json > package.json.tmp
+          mv package.json.tmp package.json
+
+      - name: Install deps
+        run: pnpm install
+
+      - name: Run tests
+        run: |
+          pnpm test
+
+      - name: Upload test results
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-results-${{ github.run_id }}.json
+          path: ./.vitest/results.json
+
+  verify-tests:
+    runs-on: ubuntu-latest
+    needs:
+      - run-tests
+    if: always()
+    steps:
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y git jq
+
+      - name: Download test results
+        uses: actions/download-artifact@v4
+        with:
+          name: test-results-${{ github.run_id }}.json
+          path: .
+
+      - name: Verify tests passed
+        run: |
+          RESULT=$(jq '.numTotalTests == .numPassedTests' "${GITHUB_WORKSPACE}/results.json")
+          if [ "$RESULT" != "true" ]; then
+            echo "::error::Tests failed."
+            exit 1
+          fi

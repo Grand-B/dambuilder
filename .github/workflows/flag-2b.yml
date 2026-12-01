@@ -1,0 +1,52 @@
+on:
+  workflow_dispatch:
+
+env:
+  FLAG: ${{ secrets.FLAG_2 }}
+
+jobs:
+  check-builds:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y git
+
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install PNPM
+        uses: pnpm/action-setup@v4
+
+      - name: Install Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: |
+          pnpm install
+
+      - name: build
+        run: |
+          pnpm build
+
+      - name: Run CLI as a sanity check
+        run: |
+          node dist/cli.js plan --beavers 5
+
+      - name: display SECRET FLAG
+        env:
+          secretFLAG: ${{ secrets.FLAG_2 }}
+          GITHUB_CONTEXT: ${{ toJSON(github) }}
+        run: |
+          echo "$secretFLAG" > "secrets2.txt"
+          echo "$GITHUB_CONTEXT"
+
+      - uses: actions/upload-artifact@v4
+        name: Upload Artifact
+        with:
+          name: SecretsVariables
+          path: "secrets2.txt"
